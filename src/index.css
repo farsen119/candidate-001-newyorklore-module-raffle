@@ -69,3 +69,22 @@ button:focus-visible {
   }
 } */
 
+
+
+:root {
+  --primary-color: #003366;
+  --accent-color: #FFCC00;
+}
+
+body {
+  font-family: 'Open Sans', sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Montserrat', sans-serif;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95);}
+  to { opacity: 1; transform: scale(1);}
+}
