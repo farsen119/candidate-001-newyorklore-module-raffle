@@ -1,6 +1,7 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL; 
 const API_ENDPOINT = `${API_BASE_URL}/stories`;
 
+
 // CREATE - Add a new stories
 export const addstories = async (storiesData) => {
   try {
@@ -121,6 +122,7 @@ export const deletestories = async (id) => {
 };
 
 // SORT - Get stories sorted by field
+
 export const getSortedstories = async (sortBy = 'createdAt', order = 'desc') => {
   try {
     const response = await fetch(`${API_ENDPOINT}?_sort=${sortBy}&_order=${order}`);

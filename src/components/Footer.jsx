@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { subscribeToNewsletter } from '../api/CRUD';
+import {Link} from "react-router-dom";
 
 const Footer = () => {
     const [email, setEmail] = useState('');
     const [subscriptionStatus, setSubscriptionStatus] = useState(null);
-    
-   
+
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
@@ -28,19 +29,19 @@ const Footer = () => {
 
                 {/* About */}
                 <div>
-                    <h3 className="text-lg font-semibold text-white mb-2">About New York Lore</h3>
-                    <p className="text-sm text-gray-400">
-                        Discover and share the hidden stories of NYC.
-                    </p>
+                    <div>
+                        <h2 className="text-lg font-semibold text-white mb-2">New York Lore</h2>
+                        <p className="text-sm">Urban legends, untold street stories, and community voices from NYC.</p>
+                    </div>
                 </div>
 
                 {/* Quick Links */}
                 <div>
                     <h3 className="text-lg font-semibold text-white mb-2">Quick Links</h3>
-                    <ul className="space-y-1 text-sm">
-                        <li><a href="/" className="hover:text-emerald-400 transition">Home</a></li>
-                        <li><a href="/stories" className="hover:text-emerald-400 transition">Stories</a></li>
-                        <li><a href="/submit" className="hover:text-emerald-400 transition">Submit</a></li>
+                    <ul className="space-y-1">
+                        <li><Link to="/" className="hover:text-white">Home</Link></li>
+                        <li><Link to="/stories" className="hover:text-white">Explore Stories</Link></li>
+                        <li><Link to="/submit" className="hover:text-white">Submit Your Story</Link></li>
                         <li><a href="mailto:contact@newyorklore.example.com" className="hover:text-emerald-400 transition">Contact by Mail</a></li>
                     </ul>
                 </div>
@@ -59,16 +60,16 @@ const Footer = () => {
                 <div>
                     <h3 className="text-lg font-semibold text-white mb-2">Newsletter</h3>
                     <form onSubmit={handleSubmit} className="space-y-2">
-                        <input 
-                            type="email" 
-                            placeholder="Your email" 
+                        <input
+                            type="email"
+                            placeholder="Your email"
                             value={email}
-                            onChange={(e) =>( setEmail(e.target.value) , setSubscriptionStatus(null))}
+                            onChange={(e) => (setEmail(e.target.value), setSubscriptionStatus(null))}
                             required
                             className="w-full px-3 py-2 border border-gray-600 bg-gray-900 text-white placeholder-gray-400 rounded"
                         />
-                        <button 
-                            type="submit" 
+                        <button
+                            type="submit"
                             className="bg-emerald-600 text-white px-4 py-2 rounded hover:bg-emerald-700 transition"
                         >
                             Subscribe

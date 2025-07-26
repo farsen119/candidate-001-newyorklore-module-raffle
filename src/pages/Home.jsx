@@ -6,7 +6,8 @@ import StoriesCard from "../components/StoriesCard";
 import { deletestories, getAllstories } from "../api/CRUD";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+
 
 
 const Home = () => {
@@ -67,63 +68,88 @@ const Home = () => {
       <div className="min-h-screen bg-gray-900 text-gray-100">
         {/* Main Content */}
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center">
+          {/* <div className="text-center">
             <h1 className="text-3xl font-bold text-emerald-400 sm:text-4xl sm:tracking-tight lg:text-5xl">
               Welcome To New York Lore
             </h1>
-            <p className="mt-5 max-w-xl mx-auto text-xl text-gray-300">
-              Explore the latest articles, poems and stories.
-            </p>
+            
+          </div> */}
+
+        <section className="bg-gray-100 py-16 text-center px-4">
+          <h1 className="text-4xl font-bold text-[#E91E63] mb-4">Discover New York Lore</h1>
+          <p className="text-lg text-gray-700">Real stories from real people. Share your voice, explore the city’s tales.</p>
+        </section>
+
+        {/* CareDuel Banner */}
+        <div className="bg-[#E91E63] text-white text-center py-4 px-4 mt-8 rounded-md max-w-5xl mx-auto">
+          🧠✨ Join the #CareDuel Challenge — share your neighborhood's untold story!
+        </div>
+
+        {/* Award Panels */}
+        <div className="max-w-6xl mx-auto px-4 mt-12 grid gap-6 md:grid-cols-2">
+          <Link to="/stories" className="bg-white shadow-lg p-6 rounded-2xl hover:shadow-xl transition border">
+            <h3 className="text-xl font-semibold text-[#E91E63] mb-2">🏅 Community Lore</h3>
+            <p className="text-gray-600">Read stories submitted by local voices, artists, and historians.</p>
+          </Link>
+
+          <Link to="/submit" className="bg-white shadow-lg p-6 rounded-2xl hover:shadow-xl transition border">
+            <h3 className="text-xl font-semibold text-[#E91E63] mb-2">🎖️ Submit Your Lore</h3>
+            <p className="text-gray-600">Got a tale or truth about New York? Share it with the world.</p>
+          </Link>
+        </div>
+
+        <p className="mt-5 max-w-xl mx-auto text-xl text-gray-300">
+          Explore the latest articles, poems and stories.
+        </p>
+
+        {/* Loading State */}
+        {loading && (
+          <div className="flex justify-center items-center mt-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400"></div>
           </div>
+        )}
 
-          {/* Loading State */}
-          {loading && (
-            <div className="flex justify-center items-center mt-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400"></div>
+        {/* Error State */}
+        {error && (
+          <div className="mt-12 text-center">
+            <div className="bg-red-900 border border-red-700 text-red-300 px-4 py-3 rounded-lg max-w-md mx-auto">
+              {error}
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Error State */}
-          {error && (
-            <div className="mt-12 text-center">
-              <div className="bg-red-900 border border-red-700 text-red-300 px-4 py-3 rounded-lg max-w-md mx-auto">
-                {error}
+        {/* Stories Grid */}
+        {!loading && !error && (
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {displayedStories.length > 0 ? (
+              displayedStories.map((story) => (
+                <StoriesCard
+                  key={story.id}
+                  stories={story}
+                  onDelete={deleteStory}
+                />
+              ))
+            ) : (
+              <div className="col-span-full text-center py-12">
+                <p className="text-gray-400 text-lg">No stories found.</p>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+        )}
 
-          {/* Stories Grid */}
-          {!loading && !error && (
-            <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {displayedStories.length > 0 ? (
-                displayedStories.map((story) => (
-                  <StoriesCard
-                    key={story.id}
-                    stories={story}
-                    onDelete={deleteStory}
-                  />
-                ))
-              ) : (
-                <div className="col-span-full text-center py-12">
-                  <p className="text-gray-400 text-lg">No stories found.</p>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Load More Button - Only show if there are more stories than displayed */}
-          {!loading && !error && stories.length > displayedStories.length && (
-            <div className="text-center mt-12">
-              <button
-                onClick={handleLoadMore}
-                className="px-8 py-3 bg-gray-800 hover:bg-gray-700 border border-gray-600 hover:border-emerald-600 text-gray-300 hover:text-emerald-400 font-medium rounded-lg transition-all duration-300"
-              >
-                Load More Stories
-              </button>
-            </div>
-          )}
-        </main>
-      </div>
+        {/* Load More Button - Only show if there are more stories than displayed */}
+        {!loading && !error && stories.length > displayedStories.length && (
+          <div className="text-center mt-12">
+            <button
+              onClick={handleLoadMore}
+              className="px-8 py-3 bg-gray-800 hover:bg-gray-700 border border-gray-600 hover:border-emerald-600 text-gray-300 hover:text-emerald-400 font-medium rounded-lg transition-all duration-300"
+            >
+              Load More Stories
+            </button>
+          </div>
+        )}
+      </main>
+    </div >
 
       <ToastContainer />
     </>
