@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently \"vite\" \"json-server --watch config/db.json --port 5000\"",
+    "server": "json-server --watch config/db.json --port 5000",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
@@ -24,7 +25,7 @@
     "@eslint/js": "^9.25.0",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
-    "@vitejs/plugin-react-swc": "^3.9.0",
+    "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.21",
     "concurrently": "^9.1.2",
     "eslint": "^9.25.0",

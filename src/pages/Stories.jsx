@@ -8,14 +8,15 @@ import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 const Stories = () => {
+    const [visibleCount, setVisibleCount] = useState(6);
     const [allStories, setAllStories] = useState([]);
     const [filteredStories, setFilteredStories] = useState([]);
     const [paginatedStories, setPaginatedStories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [searchQuery, setSearchQuery] = useState("");
-    const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage] = useState(3); // Items per page
+    // const [currentPage, setCurrentPage] = useState(1);
+    // const [itemsPerPage] = useState(3); // Items per page
 
     useEffect(() => {
         fetchAllStories();
@@ -23,29 +24,34 @@ const Stories = () => {
 
     useEffect(() => {
         // Filter stories based on search query
-        const filtered = allStories.filter(story => 
+        const filtered = allStories.filter(story =>
             story.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
             story.content?.toLowerCase().includes(searchQuery.toLowerCase())
         );
         setFilteredStories(filtered);
-        setCurrentPage(1);// Reset to first page when search changes
+        setVisibleCount(6); // reset visible count
+        setPaginatedStories(filtered.slice(0, 6)); // 
     }, [searchQuery, allStories]);
 
-    useEffect(() => {
-        // Paginate the filtered stories
-        const startIndex = (currentPage - 1) * itemsPerPage;
-        const endIndex = startIndex + itemsPerPage;
-        console.log(startIndex)
-        console.log(endIndex)
-        setPaginatedStories(filteredStories.slice(startIndex, endIndex));
-    }, [filteredStories, currentPage, itemsPerPage]);
+    // useEffect(() => {
+    //     // Paginate the filtered stories
+    //     const startIndex = (currentPage - 1) * itemsPerPage;
+    //     const endIndex = startIndex + itemsPerPage;
+    //     console.log(startIndex)
+    //     console.log(endIndex)
+    //     setPaginatedStories(filteredStories.slice(startIndex, endIndex));
+    // }, [filteredStories, currentPage, itemsPerPage]);
+
 
     const fetchAllStories = async () => {
         try {
             setLoading(true);
             setError(null);
             const response = await getAllstories();
-            setAllStories(response || []);
+            const stories = response || []
+            setAllStories(stories);
+            setFilteredStories(stories);
+            setPaginatedStories(stories.slice(0, 6));
         } catch (err) {
             console.error("Error loading stories:", err);
             setError("Failed to load stories. Please try again later.");
@@ -66,13 +72,19 @@ const Stories = () => {
         }
     };
 
-    const totalPages = Math.ceil(filteredStories.length / itemsPerPage);
+    // const totalPages = Math.ceil(filteredStories.length / itemsPerPage);
 
-    const handlePageChange = (newPage) => {
-        if (newPage > 0 && newPage <= totalPages) {
-            setCurrentPage(newPage);
-        }
-    };
+    // const handlePageChange = (newPage) => {
+    //     if (newPage > 0 && newPage <= totalPages) {
+    //         setCurrentPage(newPage);
+    //     }
+    // };
+    const handleLoadMore = () => {
+        const nextCount = visibleCount + 6;
+        setVisibleCount(nextCount);
+        setPaginatedStories(filteredStories.slice(0, nextCount));
+      };
+
 
     return (
         <>
@@ -83,7 +95,7 @@ const Stories = () => {
 
             <div className="min-h-screen bg-gray-900 text-gray-100">
                 <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    {/* Search Bar */}
+
                     <div className="mb-8">
                         <div className="flex flex-col md:flex-row gap-4">
                             <input
@@ -104,14 +116,14 @@ const Stories = () => {
                         </div>
                     </div>
 
-                    {/* Loading State */}
+
                     {loading && (
                         <div className="flex justify-center items-center mt-12">
                             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400"></div>
                         </div>
                     )}
 
-                    {/* Error State */}
+
                     {error && (
                         <div className="mt-12 text-center">
                             <div className="bg-red-900 border border-red-700 text-red-300 px-4 py-3 rounded-lg max-w-md mx-auto">
@@ -120,9 +132,26 @@ const Stories = () => {
                         </div>
                     )}
 
-                    {/* Stories Grid */}
+
                     {!loading && !error && (
                         <>
+                            {/* <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                                {paginatedStories.length > 0 ? (
+                                    paginatedStories.map((story) => (
+                                        <StoriesCard
+                                            key={story.id}
+                                            stories={story}
+                                            onDelete={deleteStory}
+                                        />
+                                    ))
+                                ) : (
+                                    <div className="col-span-full text-center py-12">
+                                        <p className="text-gray-400 text-lg">
+                                            {searchQuery ? "No matching stories found." : "No stories found."}
+                                        </p>
+                                    </div>
+                                )}
+                            </div> */}
                             <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                                 {paginatedStories.length > 0 ? (
                                     paginatedStories.map((story) => (
@@ -141,7 +170,18 @@ const Stories = () => {
                                 )}
                             </div>
 
-                            {/* Pagination */}
+                            {visibleCount < filteredStories.length && (
+                                <div className="text-center mt-8">
+                                    <button
+                                        onClick={handleLoadMore}
+                                        className="bg-[#E91E63] text-white px-6 py-2 rounded shadow hover:bg-pink-600 transition cursor-pointer"
+                                    >
+                                        Load More
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* Pagination
                             {totalPages > 1 && (
                                 <div className="flex justify-center mt-12 space-x-2">
                                     <button
@@ -170,12 +210,12 @@ const Stories = () => {
                                         Next
                                     </button>
                                 </div>
-                            )}
+                            )} */}
 
-                            {/* Total Count */}
+                            {/* Total Count
                             <div className="text-center mt-4 text-gray-400 text-sm">
                                 Showing {(currentPage - 1) * itemsPerPage + 1}-{Math.min(currentPage * itemsPerPage, filteredStories.length)} of {filteredStories.length} stories
-                            </div>
+                            </div> */}
                         </>
                     )}
                 </main>

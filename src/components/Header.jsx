@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 const Header = () => {
     return (
-        <header>
+        <header className="sticky top-0 z-50 bg-gray-900">
             {/* Navigation Bar */}
             <nav className="bg-gray-900 border-b border-emerald-700 shadow-md">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

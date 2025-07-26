@@ -141,34 +141,104 @@ const StoriesForm = () => {
     }
   };
 
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+    
+  //   // Validate title length (max 100 characters)
+  //   if (storyForm.title.length > 100) {
+  //     toast.error("Title must be 100 characters or less");
+  //     return;
+  //   }
+    
+  //   if (storyForm.body.length > 2000) {
+  //     toast.error("Story content must be 2000 characters or less");
+  //     return;
+  //   }
+    
+  //   try {
+  //     if (editingId) {
+  //       const data = await updatestories(editingId, storyForm);
+  //       if (data) {
+  //         toast.success("Story updated successfully");
+  //         resetForm();
+  //         navigate("/");
+  //       }
+  //     } else {
+  //       const data = await addstories(storyForm);
+  //       if (data) {
+  //         toast.success("Story added successfully");
+  //         resetForm();
+  //       }
+  //     }
+  //     loadstories();
+  //   } catch (error) {
+  //     toast.error("An error occurred. Please try again.");
+  //     console.error("Submission error:", error);
+  //   }
+  // };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Validate title length (max 100 characters)
-    if (storyForm.title.length > 100) {
-      toast.error("Title must be 100 characters or less");
+  
+    // Required field checks
+    if (!storyForm.name.trim()) {
+      toast.error("Name is required.");
       return;
     }
-    
-    if (storyForm.body.length > 2000) {
-      toast.error("Story content must be 2000 characters or less");
+  
+    if (!storyForm.email.trim()) {
+      toast.error("Email is required.");
       return;
     }
-    
+  
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(storyForm.email)) {
+      toast.error("Invalid email format.");
+      return;
+    }
+  
+    if (!storyForm.title.trim()) {
+      toast.error("Title is required.");
+      return;
+    }
+  
+    if (storyForm.title.length > 80) {
+      toast.error("Title must be 80 characters or less.");
+      return;
+    }
+  
+    if (!storyForm.body.trim()) {
+      toast.error("Story content is required.");
+      return;
+    }
+  
+    if (storyForm.body.length < 50 || storyForm.body.length > 1000) {
+      toast.error("Story must be between 50 and 1000 characters.");
+      return;
+    }
+  
+    if (!storyForm.badge) {
+      toast.error("Please select a badge.");
+      return;
+    }
+  
     try {
       if (editingId) {
         const data = await updatestories(editingId, storyForm);
         if (data) {
           toast.success("Story updated successfully");
           resetForm();
-          navigate("/");
+          navigate("/stories");
         }
       } else {
         const data = await addstories(storyForm);
         if (data) {
-          toast.success("Story added successfully");
+          toast.success("✅ Thank you—your story is under review.");
           resetForm();
+        } else {
+          toast.error("Something went wrong. Please try again.");
         }
+        
       }
       loadstories();
     } catch (error) {
@@ -176,7 +246,7 @@ const StoriesForm = () => {
       console.error("Submission error:", error);
     }
   };
-
+  
   const resetForm = () => {
     setStoryForm({
       name: "",
@@ -270,9 +340,9 @@ const StoriesForm = () => {
                     value={storyForm.title}
                     onChange={handleChange}
                     required
-                    maxLength={100}
+                    maxLength={80}
                   />
-                  <p className="text-xs text-gray-400 mt-1">{storyForm.title.length}/100 characters</p>
+                  <p className="text-xs text-gray-400 mt-1">{storyForm.title.length}/80 characters</p>
                 </div>
 
                 <div>
@@ -349,9 +419,10 @@ const StoriesForm = () => {
                   value={storyForm.body}
                   onChange={handleChange}
                   required
-                  maxLength={2000}
+                  minLength={50}
+                  maxLength={1000}
                 ></textarea>
-                <p className="text-xs text-gray-400 mt-1">{storyForm.body.length}/2000 characters</p>
+                <p className="text-xs text-gray-400 mt-1">{storyForm.body.length}/1000 characters</p>
                 <button
                   type="submit"
                   className="w-full py-2 text-white bg-green-500 rounded-md hover:bg-green-400 transition mt-4"
