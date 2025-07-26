@@ -1,90 +1,235 @@
 @import "tailwindcss";
 
-/* :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+:root {
+  --primary-coral: #E91E63;
+  --accent-charcoal: #424242;
+  --neutral-ivory: #FAFAF4;
+  --neutral-lightgray: #F1F1F1;
 }
 
 body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
+  font-family: 'Lora', serif;
+  background: var(--neutral-ivory);
+  color: var(--accent-charcoal);
   min-height: 100vh;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+/* Headline typography */
+h1, h2, h3, h4, h5, h6, .headline {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  color: var(--accent-charcoal);
 }
 
-button {
+/* Coral (solid) button */
+.btn-coral {
+  background: var(--primary-coral);
+  color: #fff;
   border-radius: 8px;
-  border: 1px solid transparent;
+  border: none;
   padding: 0.6em 1.2em;
-  font-size: 1em;
   font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
+  transition: background 0.2s;
+  box-shadow: 0 2px 8px rgba(233,30,99,0.09);
+  font-family: 'Lora', serif;
 }
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+.btn-coral:hover {
+  background: #c2185b;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
+/* Charcoal (ghost) button */
+.btn-ghost {
+  border: 1px solid var(--accent-charcoal);
+  color: var(--accent-charcoal);
+  background: transparent;
+  border-radius: 8px;
+  padding: 0.6em 1.2em;
+  font-weight: 500;
+  transition: border-color 0.2s, color 0.2s;
+  font-family: 'Lora', serif;
+}
+.btn-ghost:hover {
+  border-color: var(--primary-coral);
+  color: var(--primary-coral);
+}
+
+/* Card styling */
+.card {
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(66,66,66,0.08);
+  background: #fff;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.card:hover {
+  box-shadow: 0 8px 32px rgba(66,66,66,0.18);
+  transform: translateY(-4px);
+}
+
+/* Fade and slide-up animation */
+.fade-slide {
+  animation: fadeInUp 0.5s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px);}
+  to { opacity: 1; transform: translateY(0);}
+}
+
+/* Read More Overlay for Stories Card */
+.story-readmore-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(233, 30, 99, 0.93); /* coral */
+  color: #fff;
+  opacity: 0;
+  font-family: 'Lora', serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  transition: opacity 0.3s, transform 0.3s;
+  border-radius: 16px;
+  padding-bottom: 2rem;
+  pointer-events: none;
+}
+.card:hover .story-readmore-overlay {
+  opacity: 1;
+  transform: translateY(-16px);
+  pointer-events: auto;
+}
+
+/* CareDuel Banner */
+.careduel-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--neutral-lightgray);
+  border: 2px solid var(--primary-coral);
+  color: var(--accent-charcoal);
+  font-family: 'Lora', serif;
+  font-size: 18px;
+  margin: 32px 0 24px 0;
+  border-radius: 8px;
+  padding: 18px 0;
+}
+.careduel-banner a {
+  color: var(--accent-charcoal);
+  text-decoration: underline;
+  transition: color 0.2s;
+}
+.careduel-banner a:hover {
+  color: var(--primary-coral);
+  text-decoration: underline;
+}
+
+/* Awards Panel */
+.award-panel {
+  background: #fff;
+  border: 1px solid var(--accent-charcoal);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(66,66,66,0.08);
+  transition: border-color 0.2s;
+  padding: 1.5rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.award-panel:hover {
+  border-color: var(--primary-coral);
+}
+.award-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+/* Responsive grid for awards */
+.awards-grid {
+  display: flex;
+  gap: 1rem;
+  flex-direction: column;
+}
+@media (min-width: 768px) {
+  .awards-grid {
+    flex-direction: row;
   }
-  a:hover {
-    color: #747bff;
+}
+
+/* Responsive story grid */
+.stories-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .stories-grid {
+    grid-template-columns: 1fr 1fr;
   }
-  button {
-    background-color: #f9f9f9;
+}
+@media (min-width: 1024px) {
+  .stories-grid {
+    grid-template-columns: 1fr 1fr 1fr;
   }
-} */
-
-
-
-:root {
-  --primary-color: #003366;
-  --accent-color: #FFCC00;
 }
 
-body {
-  font-family: 'Open Sans', sans-serif;
+/* Footer styling */
+footer {
+  background: var(--neutral-ivory);
+  color: var(--accent-charcoal);
+  border-top: 1px solid var(--neutral-lightgray);
+  font-family: 'Lora', serif;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Montserrat', sans-serif;
+footer h3 {
+  font-family: 'Playfair Display', serif;
+  color: var(--primary-coral);
+  font-weight: 700;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: scale(0.95);}
-  to { opacity: 1; transform: scale(1);}
+footer a {
+  color: var(--accent-charcoal);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+footer a:hover {
+  color: var(--primary-coral);
+  text-decoration: underline;
+}
+
+/* Utility classes for spacing */
+.mt-8 { margin-top: 2rem; }
+.mb-8 { margin-bottom: 2rem; }
+.pt-4 { padding-top: 1rem; }
+.pb-4 { padding-bottom: 1rem; }
+
+::-webkit-scrollbar {
+  width: 8px;
+  background: var(--neutral-lightgray);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent-charcoal);
+  border-radius: 8px;
+}
+
+/* Fix for toast notifications overlapping brand UI */
+.Toastify__toast {
+  font-family: 'Lora', serif;
+  font-size: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(66,66,66,0.09);
+}
+
+.Toastify__toast--success {
+  background: #F1F1F1;
+  color: var(--accent-charcoal);
+}
+.Toastify__toast--error {
+  background: var(--primary-coral);
+  color: #fff;
+}
+.Toastify__toast--info {
+  background: #fff;
+  color: var(--primary-coral);
 }
