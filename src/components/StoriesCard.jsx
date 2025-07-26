@@ -1,8 +1,12 @@
 import React from "react";
-import { FaRegEdit, FaPlay } from "react-icons/fa";
+import { FaRegEdit } from "react-icons/fa";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { BiUser } from "react-icons/bi";
 import { Link } from "react-router-dom";
+
+// Brand constants
+const CORAL = "#E91E63";
+const CHARCOAL = "#424242";
 
 const StoriesCard = ({ stories, onDelete }) => {
   const handleDelete = (e) => {
@@ -11,60 +15,45 @@ const StoriesCard = ({ stories, onDelete }) => {
   };
 
   return (
-    <article className="bg-gray-800 border border-gray-700 shadow-lg rounded-xl overflow-hidden transition-all duration-300 hover:shadow-emerald-900/30 hover:-translate-y-2 hover:border-emerald-600 group">
+    <article
+      className="group relative overflow-hidden fade-slide"
+      style={{
+        fontFamily: "'Lora', serif",
+        border: `1px solid ${CHARCOAL}`,
+        borderRadius: 16,
+        minHeight: 440,
+        display: "flex",
+        flexDirection: "column",
+        boxShadow: "0 4px 20px rgba(66,66,66,0.08)",
+        background: "#fff",
+        transition: "box-shadow 0.2s, transform 0.2s",
+      }}
+    >
       {/* Media Container */}
-      <div className="relative h-56 bg-gray-700 overflow-hidden">
-        {/* {stories.type === "video" && stories.videoUrl ? (
-          <video
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            autoPlay
-            muted
-            loop
-            playsInline
-            poster={stories.imageUrl}
-          >
-            <source src={stories.videoUrl} type="video/mp4" />
-
-            <img
-              src={stories.imageUrl}
-              alt={stories.title}
-              className="w-full h-full object-cover"
-            />
-          </video>
-        ) : (
-          <img
-            src={stories.imageUrl || stories.media.fileData}
-            alt={stories.title}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        )}
-        
-        {stories.type === "video" && stories.videoUrl && (
-          <div className="absolute inset-0 bg-black bg-opacity-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-            <div className="bg-black bg-opacity-60 rounded-full p-3 backdrop-blur-sm">
-              <FaPlay className="text-white text-lg ml-1" />
-            </div>
-          </div>
-        )} */}
-
+      <div
+        className="relative h-56 bg-gray-100 overflow-hidden"
+        style={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
+      >
         {stories.media && stories.media.fileType && (
           <>
-            {stories.media.fileType.match('image.*') ? (
+            {stories.media.fileType.match("image.*") ? (
               <img
                 src={stories.media.url}
                 alt="Story media"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                style={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
               />
-            ) : stories.media.fileType.match('video.*') ? (
+            ) : stories.media.fileType.match("video.*") ? (
               <video
                 muted
                 loop
                 src={stories.media.url}
                 autoPlay
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                style={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
               />
             ) : (
-              <div className="text-gray-400 text-sm">
+              <div className="text-gray-400 text-sm flex items-center justify-center h-full">
                 Unsupported media type: {stories.media.fileType}
               </div>
             )}
@@ -72,17 +61,21 @@ const StoriesCard = ({ stories, onDelete }) => {
         )}
 
         {/* Content Type Badge */}
-        {/* Content Type Badge */}
         <div className="absolute top-3 left-3">
           <span
-            className={`px-2 py-1 text-xs font-medium rounded-full
-                ${stories.badge === "Article"
-                ? "bg-blue-600"
-                : stories.badge === "Poems"
-                  ? "bg-purple-600"
+            className="px-2 py-1 text-xs font-medium rounded-full"
+            style={{
+              background:
+                stories.badge === "Article"
+                  ? "#1976D2"
+                  : stories.badge === "Poems"
+                  ? "#8E24AA"
                   : stories.badge === "Stories"
-                    ? "bg-green-600"
-                    : "bg-gray-600"} text-white`}
+                  ? "#2E7D32"
+                  : "#757575",
+              color: "#fff",
+              fontFamily: "'Lora', serif",
+            }}
           >
             {stories.badge?.toUpperCase() || "UNKNOWN"}
           </span>
@@ -90,71 +83,164 @@ const StoriesCard = ({ stories, onDelete }) => {
 
         {/* Admin Actions - Top Right */}
         <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <button
-            className="p-2 rounded-full cursor-pointer bg-red-600 hover:bg-red-500 transition-colors shadow-lg"
-            onClick={handleDelete}
-          >
-            <RiDeleteBin6Line size={16} />
-          </button>
+          {onDelete && (
+            <button
+              className="p-2 rounded-full cursor-pointer"
+              style={{
+                background: CORAL,
+                color: "#fff",
+                transition: "background 0.2s",
+                boxShadow: "0 2px 8px rgba(66,66,66,0.14)",
+              }}
+              onClick={handleDelete}
+              title="Delete"
+            >
+              <RiDeleteBin6Line size={16} />
+            </button>
+          )}
           <Link
             to={`/editstories/${stories.id}`}
-            className="p-2 rounded-full bg-yellow-600 hover:bg-yellow-500 transition-colors shadow-lg"
+            className="p-2 rounded-full"
+            style={{
+              background: "#FFD600",
+              color: "#fff",
+              transition: "background 0.2s",
+              boxShadow: "0 2px 8px rgba(66,66,66,0.14)",
+            }}
+            title="Edit"
           >
             <FaRegEdit size={16} />
           </Link>
         </div>
+
+        {/* Read More Overlay */}
+        <Link
+          to={`/stories/${stories.id}`}
+          tabIndex={-1}
+          className="story-readmore-overlay group-hover:opacity-100"
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "center",
+            background: "rgba(233, 30, 99, 0.93)",
+            color: "#fff",
+            opacity: 0,
+            fontFamily: "'Lora', serif",
+            fontSize: "1.15rem",
+            fontWeight: 600,
+            transition: "opacity 0.3s, transform 0.3s",
+            borderRadius: 16,
+            paddingBottom: "2rem",
+            pointerEvents: "none",
+          }}
+        >
+          <span
+            style={{
+              opacity: 1,
+              pointerEvents: "auto",
+              transition: "opacity 0.3s",
+            }}
+          >
+            Read More
+          </span>
+        </Link>
       </div>
 
       {/* Content Container */}
-      <div className="p-6">
+      <div className="p-6 flex-1 flex flex-col justify-between">
         {/* Meta Information */}
-        <div className="flex items-center justify-between mb-3 text-sm text-gray-400">
+        <div
+          className="flex items-center justify-between mb-3 text-sm"
+          style={{ color: "#757575" }}
+        >
           <div className="flex items-center gap-3">
-            <span className="text-emerald-400">•</span>
-            {/* <span>{stories.date || new Date(stories.updatedAt).toLocaleDateString()}</span> */}
-            <span>{stories.date || new Date(stories.updatedAt).toLocaleDateString('en-US', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric'
-            })}</span>
-
+            <span style={{ color: CORAL }}>•</span>
+            <span>
+              {stories.date ||
+                (stories.updatedAt
+                  ? new Date(stories.updatedAt).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })
+                  : "")}
+            </span>
           </div>
         </div>
 
         {/* Title and Subtitle */}
         <div className="mb-3">
-          <h3 className="text-xl font-bold text-emerald-400 mb-1 line-clamp-2 group-hover:text-emerald-300 transition-colors">
+          <h3
+            className="line-clamp-2 transition-colors"
+            style={{
+              color: CORAL,
+              fontSize: 22,
+              fontFamily: "'Playfair Display', serif",
+              fontWeight: 700,
+            }}
+          >
             {stories.title}
           </h3>
           {stories.subtitle && (
-            <p className="text-gray-300 text-sm font-medium">
+            <p
+              className="text-sm font-medium"
+              style={{ color: "#757575", fontFamily: "'Lora', serif" }}
+            >
               {stories.subtitle}
             </p>
           )}
         </div>
 
         {/* Description */}
-        <p className="text-gray-400 text-sm leading-relaxed mb-4 line-clamp-3">
-          {stories.description || stories.body?.substring(0, 150) + "..."}
+        <p
+          className="text-sm leading-relaxed mb-4 line-clamp-3"
+          style={{ color: "#424242", fontFamily: "'Lora', serif" }}
+        >
+          {stories.description ||
+            (stories.body
+              ? stories.body.substring(0, 150) + "..."
+              : "")}
         </p>
 
         {/* Bottom Section */}
-        <div className="flex items-center justify-between pt-4 border-t border-gray-700">
+        <div
+          className="flex items-center justify-between pt-4 border-t"
+          style={{ borderColor: "#F1F1F1" }}
+        >
           {/* Author */}
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-emerald-700 text-emerald-200 flex items-center justify-center text-sm font-medium">
+            <div
+              className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium"
+              style={{
+                background: "#F1F1F1",
+                color: CORAL,
+                fontFamily: "'Lora', serif",
+              }}
+            >
               {(stories.author || stories.name || "A").charAt(0)}
             </div>
-            <div className="flex items-center gap-1 text-sm text-gray-300">
-              <BiUser className="text-emerald-400" />
+            <div className="flex items-center gap-1 text-sm" style={{ color: "#757575" }}>
+              <BiUser style={{ color: CORAL }} />
               <span>{stories.author || stories.name || "Anonymous"}</span>
             </div>
           </div>
 
-          {/* Read More Button */}
+          {/* Read More Button (ghost style) */}
           <Link
             to={`/stories/${stories.id}`}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-lg transition-all duration-200 hover:shadow-lg hover:shadow-emerald-600/25"
+            className="btn-ghost"
+            style={{
+              border: `1px solid ${CORAL}`,
+              color: CORAL,
+              fontFamily: "'Lora', serif",
+              fontWeight: 500,
+              background: "transparent",
+              borderRadius: 8,
+              padding: "0.5em 1.25em",
+              transition: "border-color 0.2s, color 0.2s",
+            }}
           >
             Read More
           </Link>

@@ -1,26 +1,15 @@
-"use client";
-
+import React, { useState, useRef } from "react";
 import { Helmet } from "react-helmet";
-import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer, toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
-import { AdvancedImage, AdvancedVideo } from '@cloudinary/react';
-import { Cloudinary } from '@cloudinary/url-gen';
-import { addstories, getAllstories, getstoriesById, updatestories } from "../api/CRUD";
+import { addstories } from "../api/CRUD";
 
-const cld = new Cloudinary({
-  cloud: {
-    cloudName: 'dcevzhfy9'
-  }
-});
+const CORAL = "#E91E63";
+const CHARCOAL = "#424242";
 
-const StoriesForm = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
+const Form = () => {
   const fileInputRef = useRef(null);
-
-  const [storyForm, setStoryForm] = useState({
+  const [form, setForm] = useState({
     name: "",
     email: "",
     title: "",
@@ -28,353 +17,245 @@ const StoriesForm = () => {
     badge: "",
     media: null,
   });
-
-  const [storiesList, setStoriesList] = useState([]);
-  const [editingId, setEditingId] = useState(null);
-  const [showstoriesList, setShowstoriesList] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [successMsg, setSuccessMsg] = useState("");
 
-  console.log("storiesList ",storiesList, "show stories list ", showstoriesList)
-  useEffect(() => {
-    loadstories();
-    if (id) {
-      handleEditFromParams(id);
-    }
-  }, [id]);
-
-  const loadstories = async () => {
-    try {
-      const data = await getAllstories();
-      setStoriesList(data);
-    } catch (error) {
-      toast.error("Failed to load stories", { position: "top-right" });
-      console.error("Load stories error:", error);
-    }
-  };
-
-  const handleEditFromParams = async (id) => {
-    try {
-      const storiesData = await getstoriesById(id);
-      if (storiesData) {
-        setStoryForm({
-          name: storiesData.name || "",
-          email: storiesData.email || "",
-          title: storiesData.title || "",
-          body: storiesData.body || "",
-          badge: storiesData.badge || "",
-          media: storiesData.media || null,
-        });
-        setEditingId(id);
-        setShowstoriesList(false);
-      }
-    } catch (error) {
-      toast.error("Failed to load story", { position: "top-right" });
-      console.error("Edit from params error:", error);
-    }
+  // Validation rules
+  const validate = () => {
+    if (!form.name) return "Name is required";
+    if (!form.email) return "Email is required";
+    if (!/\S+@\S+\.\S+/.test(form.email)) return "Email is not valid";
+    if (!form.title) return "Title is required";
+    if (form.title.length > 80) return "Title must be 80 characters or less";
+    if (!form.body) return "Story Body is required";
+    if (form.body.length < 50) return "Body must be at least 50 characters";
+    if (form.body.length > 1000) return "Body must be 1000 characters or less";
+    return "";
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    
-    // Block special characters in name and title
-    if (name === 'name' || name === 'title') {
-      const regex = /^[a-zA-Z0-9\s.,'"-]*$/;
-      if (!regex.test(value)) {
-        toast.error(`Special characters are not allowed in ${name === 'name' ? 'author name' : 'title'}`);
-        return;
-      }
-    }
-    
-    setStoryForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const handleMediaChange = async (e) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-
-      if (!file.type.match('image.*') && !file.type.match('video.*')) {
-        toast.error("Only images and videos are allowed");
-        return;
-      }
-
-      try {
-        setIsUploading(true);
-        const toastId = toast.loading("Uploading media...", { position: "top-right" });
-
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('upload_preset', 'stories_upload');
-        formData.append('folder', 'TechAssignment');
-        formData.append('public_id', `${Date.now()}_${file.name.split('.')[0]}`);
-
-        const response = await fetch(
-          `https://api.cloudinary.com/v1_1/dcevzhfy9/upload`,
-          { method: 'POST', body: formData }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) throw new Error(data.error?.message || 'Upload failed');
-
-        setStoryForm(prev => ({
-          ...prev,
-          media: {
-            publicId: data.public_id,
-            url: data.secure_url,
-            fileType: data.resource_type,
-            format: data.format
-          }
-        }));
-
-        toast.update(toastId, {
-          render: "Media uploaded successfully!",
-          type: "success",
-          isLoading: false,
-          autoClose: 3000
-        });
-      } catch (error) {
-        toast.error(`Upload failed: ${error.message}`);
-        console.error("Upload error:", error);
-      } finally {
-        setIsUploading(false);
-      }
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!file.type.match("image.*") && !file.type.match("video.*")) {
+      toast.error("Only image or video files allowed.");
+      return;
     }
+
+    setIsUploading(true);
+    toast.info("Uploading media...");
+    // Simulate upload
+    setTimeout(() => {
+      setForm((prev) => ({
+        ...prev,
+        media: {
+          url: URL.createObjectURL(file),
+          fileType: file.type,
+        },
+      }));
+      setIsUploading(false);
+      toast.success("Media uploaded!");
+    }, 1200);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Validate title length (max 100 characters)
-    if (storyForm.title.length > 100) {
-      toast.error("Title must be 100 characters or less");
+    setSuccessMsg("");
+    const errorMsg = validate();
+    if (errorMsg) {
+      toast.error(errorMsg);
       return;
     }
-    
-    if (storyForm.body.length > 2000) {
-      toast.error("Story content must be 2000 characters or less");
-      return;
-    }
-    
     try {
-      if (editingId) {
-        const data = await updatestories(editingId, storyForm);
-        if (data) {
-          toast.success("Story updated successfully");
-          resetForm();
-          navigate("/");
-        }
+      const res = await addstories(form);
+      if (res && res.success) {
+        setSuccessMsg("✅ Thank you—your story is under review.");
+        setForm({
+          name: "",
+          email: "",
+          title: "",
+          body: "",
+          badge: "",
+          media: null,
+        });
+        if (fileInputRef.current) fileInputRef.current.value = "";
       } else {
-        const data = await addstories(storyForm);
-        if (data) {
-          toast.success("Story added successfully");
-          resetForm();
-        }
+        toast.error("Submission failed. Please try again.");
       }
-      loadstories();
-    } catch (error) {
-      toast.error("An error occurred. Please try again.");
-      console.error("Submission error:", error);
+    } catch {
+      toast.error("Submission failed. Please try again.");
     }
-  };
-
-  const resetForm = () => {
-    setStoryForm({
-      name: "",
-      email: "",
-      title: "",
-      body: "",
-      badge: "",
-      media: null,
-    });
-    setEditingId(null);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  };
-
-  const removeMedia = () => {
-    setStoryForm(prev => ({ ...prev, media: null }));
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  };
-
-  const cancelEdit = () => {
-    resetForm();
-    navigate("/");
-    toast.info("Edit cancelled");
   };
 
   return (
     <>
       <Helmet>
-        <title>Submit Stories | New York Lore</title>
-        <meta name="description" content="Share your New York stories through photos, videos, and more." />
+        <title>New York Lore – Submit a Story</title>
+        <meta name="description" content="Share your NYC story, poem, or urban legend for New York Lore." />
       </Helmet>
-      <div className="overflow-hidden min-h-screen">
-        <div className="flex items-center min-h-screen justify-center bg-gray-900 text-white px-10">
-          <div className="w-full bg-gray-800 p-8 rounded-lg shadow-lg">
-            <h2 className="text-3xl font-bold text-center text-green-400 mb-6">
-              {editingId ? "Edit Story" : "Add New Story"}
-            </h2>
-
-            {editingId && (
-              <div className="text-center mb-4">
-                <button
-                  onClick={cancelEdit}
-                  className="px-4 py-2 text-white bg-red-500 rounded-md hover:bg-red-400 transition"
-                >
-                  Cancel Edit
-                </button>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-300">
-                    Author Name <span className="text-red-500">*</span>
-                    <span className="text-xs text-gray-400 ml-2">(No special characters)</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="name"
-                    className="w-full px-3 py-2 mt-1 bg-gray-700 border border-gray-600 rounded-md focus:ring focus:ring-green-500 outline-none"
-                    value={storyForm.name}
-                    onChange={handleChange}
-                    required
-                    maxLength={50}
-                  />
-                  <p className="text-xs text-gray-400 mt-1">{storyForm.name.length}/50 characters</p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-300">
-                    Email <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    className="w-full px-3 py-2 mt-1 bg-gray-700 border border-gray-600 rounded-md focus:ring focus:ring-green-500 outline-none"
-                    value={storyForm.email}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-300">
-                    Title <span className="text-red-500">*</span>
-                    <span className="text-xs text-gray-400 ml-2">(No special characters)</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="title"
-                    className="w-full px-3 py-2 mt-1 bg-gray-700 border border-gray-600 rounded-md focus:ring focus:ring-green-500 outline-none"
-                    value={storyForm.title}
-                    onChange={handleChange}
-                    required
-                    maxLength={100}
-                  />
-                  <p className="text-xs text-gray-400 mt-1">{storyForm.title.length}/100 characters</p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-300">
-                    Badge <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    name="badge"
-                    value={storyForm.badge}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 mt-1 bg-gray-700 border border-gray-600 rounded-md focus:ring focus:ring-green-500 outline-none"
-                    required
-                  >
-                    <option value="">Select a badge - Required</option>
-                    <option value="Article">Article</option>
-                    <option value="Poems">Poems</option>
-                    <option value="Stories">Stories</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-300">
-                    {storyForm.media ? "Replace Media" : "Upload Image or Video"}
-                  </label>
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    accept="image/*,video/*"
-                    disabled={isUploading}
-                    className="w-full px-3 py-2 mt-1 bg-gray-700 border border-gray-600 rounded-md focus:ring focus:ring-green-500 outline-none cursor-pointer disabled:opacity-50"
-                    onChange={handleMediaChange}
-                  />
-                  <p className="text-xs text-gray-400 mt-1">Supports images and videos (max 5MB)</p>
-
-                  {storyForm.media && storyForm.media.publicId && (
-                    <div className="mb-4 mt-2">
-                      {storyForm.media.fileType === 'image' ? (
-                        <AdvancedImage
-                          key={`img-${storyForm.media.publicId}`}
-                          cldImg={cld.image(storyForm.media.publicId)}
-                          className="w-full h-auto rounded-md"
-                          alt="Story media"
-                        />
-                      ) : (
-                        <AdvancedVideo
-                          key={`vid-${storyForm.media.publicId}`}
-                          cldVid={cld.video(storyForm.media.publicId)}
-                          className="w-full h-auto rounded-md"
-                          autoPlay
-                          muted
-                          loop
-                        />
-                      )}
-                      <button
-                        type="button"
-                        onClick={removeMedia}
-                        className="mt-2 px-3 py-1 text-sm text-white bg-red-500 rounded hover:bg-red-400 transition"
-                        disabled={isUploading}
-                      >
-                        Remove Media
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-300">
-                  Story Content <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  name="body"
-                  className="w-full h-[375px] px-3 py-2 mt-1 bg-gray-700 border border-gray-600 rounded-md focus:ring focus:ring-green-500 outline-none resize-none"
-                  value={storyForm.body}
-                  onChange={handleChange}
-                  required
-                  maxLength={2000}
-                ></textarea>
-                <p className="text-xs text-gray-400 mt-1">{storyForm.body.length}/2000 characters</p>
-                <button
-                  type="submit"
-                  className="w-full py-2 text-white bg-green-500 rounded-md hover:bg-green-400 transition mt-4"
-                  disabled={isUploading}
-                >
-                  {editingId ? "Update Story" : "Add Story"}
-                </button>
-                <Link to="/stories">
+      <div className="min-h-screen bg-[#FAFAF4] text-[#424242] flex items-center justify-center py-12 px-4">
+        <form
+          onSubmit={handleSubmit}
+          className="w-full max-w-2xl bg-white rounded-xl shadow-xl p-8"
+          style={{
+            fontFamily: "'Lora', serif",
+            border: `1px solid ${CHARCOAL}`,
+            boxShadow: "0 8px 32px rgba(66,66,66,0.09)",
+          }}
+        >
+          <h2
+            className="mb-6 text-center"
+            style={{
+              fontFamily: "'Playfair Display', serif",
+              color: CORAL,
+              fontSize: 32,
+              fontWeight: 700,
+            }}
+          >
+            Submit Your Story
+          </h2>
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="name" className="block font-semibold mb-1">
+                Name <span style={{ color: CORAL }}>*</span>
+              </label>
+              <input
+                id="name"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                required
+                className="w-full border rounded-md px-3 py-2"
+                style={{ borderColor: CHARCOAL, fontFamily: "'Lora', serif" }}
+              />
+            </div>
+            <div>
+              <label htmlFor="email" className="block font-semibold mb-1">
+                Email <span style={{ color: CORAL }}>*</span>
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={handleChange}
+                required
+                className="w-full border rounded-md px-3 py-2"
+                style={{ borderColor: CHARCOAL, fontFamily: "'Lora', serif" }}
+              />
+            </div>
+            <div>
+              <label htmlFor="title" className="block font-semibold mb-1">
+                Title <span style={{ color: CORAL }}>*</span>
+              </label>
+              <input
+                id="title"
+                name="title"
+                value={form.title}
+                onChange={handleChange}
+                required
+                maxLength={80}
+                className="w-full border rounded-md px-3 py-2"
+                style={{ borderColor: CHARCOAL, fontFamily: "'Lora', serif" }}
+              />
+              <span className="text-xs text-gray-500">{form.title.length}/80</span>
+            </div>
+            <div>
+              <label htmlFor="body" className="block font-semibold mb-1">
+                Body <span style={{ color: CORAL }}>*</span>
+              </label>
+              <textarea
+                id="body"
+                name="body"
+                value={form.body}
+                onChange={handleChange}
+                required
+                minLength={50}
+                maxLength={1000}
+                rows={6}
+                className="w-full border rounded-md px-3 py-2 resize-none"
+                style={{ borderColor: CHARCOAL, fontFamily: "'Lora', serif" }}
+              />
+              <span className="text-xs text-gray-500">{form.body.length}/1000</span>
+            </div>
+            <div>
+              <label htmlFor="badge" className="block font-semibold mb-1">
+                Badge <span style={{ color: CORAL }}>*</span>
+              </label>
+              <select
+                id="badge"
+                name="badge"
+                value={form.badge}
+                onChange={handleChange}
+                required
+                className="w-full border rounded-md px-3 py-2"
+                style={{ borderColor: CHARCOAL, fontFamily: "'Lora', serif" }}
+              >
+                <option value="">Select a badge</option>
+                <option value="Article">Article</option>
+                <option value="Poems">Poems</option>
+                <option value="Stories">Stories</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-semibold mb-1">Media (optional)</label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*,video/*"
+                disabled={isUploading}
+                onChange={handleMediaChange}
+                className="w-full border rounded-md px-3 py-2"
+                style={{ borderColor: CHARCOAL, fontFamily: "'Lora', serif" }}
+              />
+              {form.media && (
+                <div className="mt-2 rounded-md border p-2 flex items-center space-x-2" style={{ borderColor: CHARCOAL }}>
+                  <span className="text-sm">{form.media.fileType.startsWith("image") ? "Image" : "Video"} attached</span>
                   <button
                     type="button"
-                    className="w-full mt-2 py-2 text-white bg-green-500 rounded-md hover:bg-green-400 transition"
+                    className="px-3 py-1 rounded bg-gray-200 text-[#E91E63] text-xs"
+                    onClick={() => {
+                      setForm(f => ({ ...f, media: null }));
+                      if (fileInputRef.current) fileInputRef.current.value = "";
+                    }}
                   >
-                    Show All Stories
+                    Remove
                   </button>
-                </Link>
+                </div>
+              )}
+            </div>
+            {successMsg && (
+              <div className="mt-4 text-green-600 font-semibold text-center">
+                {successMsg}
               </div>
-            </form>
+            )}
           </div>
-        </div>
-        <ToastContainer position="top-right" autoClose={3000} />
+          <button
+            type="submit"
+            className="mt-6 w-full py-2 rounded-lg font-bold"
+            style={{
+              background: CORAL,
+              color: "#fff",
+              fontFamily: "'Lora', serif",
+              boxShadow: "0 2px 8px rgba(233,30,99,0.09)",
+              border: "1px solid #E91E63"
+            }}
+            disabled={isUploading}
+          >
+            Submit
+          </button>
+        </form>
+        <ToastContainer position="top-right" />
       </div>
     </>
   );
 };
 
-export default StoriesForm;
+export default Form;
