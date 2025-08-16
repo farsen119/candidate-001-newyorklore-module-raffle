@@ -23,7 +23,8 @@ const Header = () => {
                             {[
                                 { name: 'Home', to: '/' },
                                 { name: 'Stories', to: '/stories' },
-                                { name: 'Submit', to: '/submit' }
+                                { name: 'Submit', to: '/submit' },
+                                { name: 'Founders\' Access', to: '/founders-access' } 
                             ].map((item) => (
                                 <Link
                                     key={item.name}

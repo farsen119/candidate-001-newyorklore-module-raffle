@@ -21,7 +21,7 @@ const PaymentSuccess = () => {
 
   return (
     <div style={{
-      minHeight: "80vh",
+      minHeight: "80vh",  
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
