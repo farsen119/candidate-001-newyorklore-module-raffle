@@ -2,12 +2,13 @@
 
 import { Helmet } from "react-helmet";
 import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { AdvancedImage, AdvancedVideo } from '@cloudinary/react';
 import { Cloudinary } from '@cloudinary/url-gen';
-import { addstories, getAllstories, getstoriesById, updatestories } from "../api/CRUD";
+// Import the submitRaffleEntry function from your CRUD file
+import { addstories, getAllstories, getstoriesById, updatestories, createFoundersProfile, submitRaffleEntry } from "../api/CRUD";
 
 const cld = new Cloudinary({
   cloud: {
@@ -19,6 +20,7 @@ const StoriesForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  const [searchParams] = useSearchParams();
 
   const [storyForm, setStoryForm] = useState({
     name: "",
@@ -34,13 +36,46 @@ const StoriesForm = () => {
   const [showstoriesList, setShowstoriesList] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
-  console.log("storiesList ",storiesList, "show stories list ", showstoriesList)
+  console.log("storiesList ", storiesList, "show stories list ", showstoriesList)
   useEffect(() => {
     loadstories();
     if (id) {
       handleEditFromParams(id);
     }
   }, [id]);
+
+  useEffect(() => {
+    // Check for success query parameter after a Stripe redirect
+    const handleRaffleEntry = async () => {
+      if (searchParams.get("success") === "true") {
+        try {
+          // You could get a real user ID here from a global state or auth context
+          const mockUserId = "user_123"; 
+
+          // Create the profile (mocked)
+          await createFoundersProfile(mockUserId); 
+          
+          // Submit the raffle ticket and wait for the result
+          const raffleResult = await submitRaffleEntry(mockUserId);
+
+          if (raffleResult) {
+            toast.success("Thank you! Your profile is now live and you have one raffle ticket.");
+            console.log("Raffle ticket submission triggered for user:", mockUserId);
+            // Only navigate on successful submission
+            navigate('/submit', { replace: true });
+          } else {
+            // Handle the case where the raffle submission failed
+            toast.error("Failed to add raffle ticket. Please try again or contact support.");
+          }
+        } catch (error) {
+          console.error("Error during raffle entry:", error);
+          toast.error("An error occurred during payment processing. Please try again.");
+        }
+      }
+    };
+
+    handleRaffleEntry();
+  }, [searchParams, navigate]);
 
   const loadstories = async () => {
     try {
@@ -324,6 +359,7 @@ const StoriesForm = () => {
                           autoPlay
                           muted
                           loop
+                          playsInline
                         />
                       )}
                       <button

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
+// Note: In a real-world application, this USER_ID should come from a user authentication context or a hook.
 const USER_ID = 123;
 const API_BASE_URL = import.meta.env.VITE_API_URL || "";
 
@@ -14,7 +15,10 @@ const RaffleWidget = () => {
 
   // Fetch ticket count
   const fetchTickets = async () => {
-    setLoading(true);
+    // We only show a loading indicator for the initial fetch and when the user manually expands the widget
+    if (expanded || tickets === 0) {
+      setLoading(true);
+    }
     setError("");
     try {
       const res = await fetch(`${API_BASE_URL}/api/raffle-status?userId=${USER_ID}`);
@@ -23,13 +27,22 @@ const RaffleWidget = () => {
       setTickets(data.tickets);
     } catch (err) {
       setError("Error, try again.");
+      console.error("Error fetching tickets:", err);
     } finally {
       setLoading(false);
     }
   };
 
+  // Fetch tickets on initial load
   useEffect(() => {
-    if (expanded) fetchTickets();
+    fetchTickets();
+  }, []);
+
+  // Fetch tickets when expanded (redundant with the initial fetch but useful for re-syncing)
+  useEffect(() => {
+    if (expanded) {
+      fetchTickets();
+    }
     // eslint-disable-next-line
   }, [expanded]);
 
@@ -56,6 +69,11 @@ const RaffleWidget = () => {
   const handlePayment = async () => {
     setPaymentLoading(true);
     setError("");
+
+    // INSTANTLY INCREMENT THE TICKET COUNT FOR USER FEEDBACK
+    // This provides an immediate visual update to the user while the API call is in progress.
+    setTickets(prevTickets => prevTickets + 1);
+
     setTimeout(async () => {
       try {
         // Simulate a successful payment by calling your raffle-entry endpoint
@@ -65,10 +83,15 @@ const RaffleWidget = () => {
           body: JSON.stringify({ userId: USER_ID }),
         });
         if (!res.ok) throw new Error("Failed to join raffle");
+        
+        // After a successful payment, re-fetch the ticket count from the server to ensure consistency.
         await fetchTickets();
+        
         navigate("/payment-success");
       } catch (err) {
         setError("Payment failed. Please try again.");
+        // If the payment fails, revert the ticket count
+        setTickets(prevTickets => Math.max(0, prevTickets - 1));
       } finally {
         setPaymentLoading(false);
       }

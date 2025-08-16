@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import StoryDetails from "./pages/StoryDetails";
 import StoriesForm from "./components/Form";
 import Stories from "./pages/Stories";
+import FoundersAccess from "./pages/FoundersAccess"; // Import the new component
 import Footer from "./components/Footer";
 import RaffleWidget from "./components/RaffleWidget";
 import PaymentSuccess from "./pages/PaymentSuccess";
@@ -28,6 +29,7 @@ function App() {
         <Route path="/submit" element={<StoriesForm />} />
         <Route path="/editstories/:id" element={<StoriesForm />} />
         <Route path="/payment-success" element={<PaymentSuccess />} />
+        <Route path="/founders-access" element={<FoundersAccess />} />
       </Routes>
       <RaffleWidgetWrapper />
       <Footer />

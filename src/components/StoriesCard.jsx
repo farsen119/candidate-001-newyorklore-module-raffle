@@ -10,83 +10,107 @@ const StoriesCard = ({ stories, onDelete }) => {
     onDelete(stories.id);
   };
 
+  const getImageUrl = () => {
+    if (stories.media && stories.media.url) {
+      return stories.media.url;
+    }
+    if (stories.imageUrl) {
+      return stories.imageUrl;
+    }
+    if (!stories.media && !stories.imageUrl) {
+      // Use a generic placeholder for stories without media
+      return 'https://placehold.co/400x300/1F2937/F3F4F6?text=New+York+Lore';
+    }
+    return null;
+  };
+
+  const getVideoUrl = () => {
+    if (stories.media && stories.media.url && stories.media.fileType && stories.media.fileType.match('video.*')) {
+      return stories.media.url;
+    }
+    if (stories.videoUrl) {
+      return stories.videoUrl;
+    }
+    return null;
+  };
+
+  const isVideo = () => {
+    return (stories.media && stories.media.fileType && stories.media.fileType.match('video.*')) ||
+           (stories.type === "video" && getVideoUrl());
+  };
+
+  // Helper function to get badge color and text
+  const getBadgeInfo = () => {
+    const badge = stories.badge?.toLowerCase(); // Normalize the badge value
+    let colorClass = "bg-gray-600";
+    let badgeText = "UNKNOWN";
+
+    if (badge === "article") {
+      colorClass = "bg-blue-600";
+      badgeText = "Article";
+    } else if (badge === "poems") {
+      colorClass = "bg-purple-600";
+      badgeText = "Poems";
+    } else if (badge === "stories") {
+      colorClass = "bg-green-600";
+      badgeText = "Stories";
+    }
+
+    return { colorClass, badgeText };
+  };
+
+  const { colorClass, badgeText } = getBadgeInfo();
+
   return (
     <article className="bg-gray-800 border border-gray-700 shadow-lg rounded-xl overflow-hidden transition-all duration-300 hover:shadow-emerald-900/30 hover:-translate-y-2 hover:border-emerald-600 group">
-      {/* Media Container */}
       <div className="relative h-56 bg-gray-700 overflow-hidden">
-        {/* {stories.type === "video" && stories.videoUrl ? (
-          <video
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            autoPlay
-            muted
-            loop
-            playsInline
-            poster={stories.imageUrl}
-          >
-            <source src={stories.videoUrl} type="video/mp4" />
-
-            <img
-              src={stories.imageUrl}
-              alt={stories.title}
-              className="w-full h-full object-cover"
-            />
-          </video>
-        ) : (
-          <img
-            src={stories.imageUrl || stories.media.fileData}
-            alt={stories.title}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        )}
-        
-        {stories.type === "video" && stories.videoUrl && (
-          <div className="absolute inset-0 bg-black bg-opacity-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-            <div className="bg-black bg-opacity-60 rounded-full p-3 backdrop-blur-sm">
-              <FaPlay className="text-white text-lg ml-1" />
-            </div>
-          </div>
-        )} */}
-
-        {stories.media && stories.media.fileType && (
+        {isVideo() ? (
           <>
-            {stories.media.fileType.match('image.*') ? (
-              <img
-                src={stories.media.url}
-                alt="Story media"
-                className="w-full h-full object-cover"
-              />
-            ) : stories.media.fileType.match('video.*') ? (
-              <video
-                muted
-                loop
-                src={stories.media.url}
-                autoPlay
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="text-gray-400 text-sm">
-                Unsupported media type: {stories.media.fileType}
+            <video
+              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+              autoPlay
+              muted
+              loop
+              playsInline
+              poster={getImageUrl()}
+            >
+              <source src={getVideoUrl()} type="video/mp4" />
+              {getImageUrl() && (
+                <img
+                  src={getImageUrl()}
+                  alt={stories.title}
+                  className="w-full h-full object-cover"
+                />
+              )}
+            </video>
+
+            {/* Video Play Overlay */}
+            <div className="absolute inset-0 bg-black bg-opacity-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+              <div className="bg-black bg-opacity-60 rounded-full p-3 backdrop-blur-sm">
+                <FaPlay className="text-white text-lg ml-1" />
               </div>
-            )}
+            </div>
           </>
+        ) : (
+          getImageUrl() && (
+            <img
+              src={getImageUrl()}
+              alt={stories.title || "Story image"}
+              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          )
         )}
 
         {/* Content Type Badge */}
-        {/* Content Type Badge */}
-        <div className="absolute top-3 left-3">
-          <span
-            className={`px-2 py-1 text-xs font-medium rounded-full
-                ${stories.badge === "Article"
-                ? "bg-blue-600"
-                : stories.badge === "Poems"
-                  ? "bg-purple-600"
-                  : stories.badge === "Stories"
-                    ? "bg-green-600"
-                    : "bg-gray-600"} text-white`}
-          >
-            {stories.badge?.toUpperCase() || "UNKNOWN"}
-          </span>
-        </div>
+        {stories.badge && (
+          <div className="absolute top-3 left-3">
+            <span
+              className={`px-2 py-1 text-xs font-medium rounded-full ${colorClass} text-white`}
+            >
+              {badgeText.toUpperCase()}
+            </span>
+          </div>
+        )}
 
         {/* Admin Actions - Top Right */}
         <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -111,13 +135,11 @@ const StoriesCard = ({ stories, onDelete }) => {
         <div className="flex items-center justify-between mb-3 text-sm text-gray-400">
           <div className="flex items-center gap-3">
             <span className="text-emerald-400">•</span>
-            {/* <span>{stories.date || new Date(stories.updatedAt).toLocaleDateString()}</span> */}
             <span>{stories.date || new Date(stories.updatedAt).toLocaleDateString('en-US', {
               year: 'numeric',
               month: 'long',
               day: 'numeric'
             })}</span>
-
           </div>
         </div>
 
